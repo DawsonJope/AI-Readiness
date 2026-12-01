@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Readiness Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an audit read-out, calm and exact
+   IDEA the one-page results sheet a reviewer hands over after an assessment
+   PICTURE the five-axis radar, weakest vertex marked, beside the five scores as bars
+   COLOUR white ground, ink #101418, slate #3d5a73 for the profile, yellow #ffd84a slab on the weakest link only
+   TYPE Manrope 800 display + Manrope text
+   LAYOUT laptop: title row, then radar left 55% / scores + verdict right; phone: title, radar, scores, verdict */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#4a5560,#a9b3bd);--rule:light-dark(#dfe4e8,#2a323a);--panel:light-dark(#f3f5f7,#182028);--slate:light-dark(#3d5a73,#8fb0cc);--slatefill:light-dark(rgba(61,90,115,.16),rgba(143,176,204,.2));--yel:#ffd84a;--yelink:#101418}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 6px;text-wrap:balance}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.1;letter-spacing:-.015em;font-weight:800;margin:0 0 14px;text-wrap:balance}
+h3{font-size:17px;font-weight:700;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lede{color:var(--mute);font-size:17px;margin:0}
+.sample{display:none;font-size:14px;color:var(--mute);margin-top:10px}
+.sample.on{display:block}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:stretch;margin-top:24px}
+.fig{position:relative;min-height:400px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font-family:Manrope,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.read{display:flex;flex-direction:column;gap:18px;justify-content:center}
+.verdict{font-size:21px;font-weight:700;line-height:1.3;margin:0}
+.rows{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.row{display:grid;grid-template-columns:16.5em minmax(0,1fr) 2.6em;gap:12px;align-items:center;font-size:15px}
+.track{height:10px;background:var(--panel);border-radius:5px;overflow:hidden}
+.fill{height:100%;background:var(--slate);border-radius:5px}
+.row.weak .fill{background:var(--yel);box-shadow:inset 0 0 0 1px rgba(16,20,24,.25)}
+.row b{font-weight:700}
+.lv{font-weight:800;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.slab{background:var(--yel);color:var(--yelink);padding:16px 18px;border-radius:4px}
+.slab small{display:block;font-size:14px;font-weight:500;opacity:.8}
+.slab strong{display:block;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.rule{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.facts{display:grid;gap:18px}
+.facts div p{margin:0;color:var(--ink)}
+.todo{background:var(--panel);border-radius:6px;padding:22px 22px 10px}
+.todo ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.todo li{counter-increment:n;display:grid;grid-template-columns:2em minmax(0,1fr);gap:8px;margin-bottom:16px}
+.todo li::before{content:counter(n);font-weight:800;font-size:18px;color:var(--slate);line-height:1.4}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;border:1px solid var(--rule);border-radius:6px;padding:22px}
+.offer .name{font-size:21px;font-weight:800;margin:0 0 4px}
+.offer p{margin:0;color:var(--mute)}
+.offer .name{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:6px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;white-space:nowrap}
+.btn:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.note{font-size:15px;color:var(--mute);margin:12px 0 0}
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{border-top:3px solid var(--slate);padding-top:12px}
+.card .k{font-size:14px;color:var(--mute);margin:0 0 4px}
+.card p{margin:0}
+footer{font-size:14px;color:var(--mute)}
+footer p{margin:0 0 6px}
+@media(max-width:900px){.more{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}.offer{grid-template-columns:minmax(0,1fr)}.btn{justify-self:start}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 2.6em}.row .track{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.grow{transform-origin:var(--o);animation:grow .7s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{transform:scale(.2);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Your AI readiness profile</h1>
+    <p class="lede">Five dimensions, scored from L1 (Absent) to L5 (Transformational).</p>
+    <p class="sample" id="sample">This is a sample profile. Your own results appear here after you complete the diagnostic.</p>
+    <div class="top">
+      <div class="fig" id="fig" role="img" aria-label="Radar chart of your five readiness scores"><svg id="radar"></svg></div>
+      <div class="read">
+        <p class="verdict" id="verdict"></p>
+        <ul class="rows" id="rows"></ul>
+        <div class="slab"><small>Your weakest link</small><strong id="weakName"></strong></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band rule">
+  <div class="wrap two">
+    <div>
+      <h2 id="recapTitle"></h2>
+      <div class="facts">
+        <div><h3>What your score means</h3><p id="meaning"></p></div>
+        <div><h3>Why it matters in your context</h3><p id="why"></p></div>
+        <div><h3>If it's left as it is</h3><p id="risk"></p></div>
+      </div>
+    </div>
+    <div class="todo">
+      <h2>Three things to do this month</h2>
+      <ol id="todo"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap">
+    <h2>How I can help</h2>
+    <div class="offer">
+      <div><p class="name" id="offerName"></p><p id="offerText"></p></div>
+      <a class="btn" id="cta" href="#" hidden>Book a 20-minute call</a>
+    </div>
+    <p class="note" id="ctaNote">I'll be in touch within a few days to walk you through these results.</p>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap">
+    <h2>Other things worth doing</h2>
+    <div class="more" id="more"></div>
+  </div>
+</section>
+
+<footer class="band rule">
+  <div class="wrap">
+    <p>Scores are based on your own answers. This is a starting point for a conversation, not an audit.</p>
+    <p>Where scores tie, the weakest link is the one most likely to hold the others back.</p>
+  </div>
+</footer>
+
+<script>
+{
+const CONFIG = { bookUrl: "" }; // add your booking link (e.g. Calendly) here to show the call button
+
+const DIMS = [
+  {k:"g", name:"Governance & Ownership", short:"Governance"},
+  {k:"u", name:"Usage & Skills", short:"Usage"},
+  {k:"w", name:"Workflows & Automation", short:"Workflows"},
+  {k:"d", name:"Data & Risk", short:"Data"},
+  {k:"o", name:"Operating Context & Resilience", short:"Context"}
+];
+const PRIORITY = ["o","d","w","u","g"]; // tie-break, same order as the form
+
+const RECAP = {
+ g:{
+  low:{meaning:"AI is being used without agreed rules. Staff judge for themselves what is allowed, and nobody is accountable when something goes wrong.",
+   why:"When teams are spread across countries and partners, unwritten rules don't travel. Each office ends up with its own practice, and one sensitive document pasted into a free tool can reach leadership with no policy to point to.",
+   risk:"AI decisions default to IT or to nobody, and you can't give a clear answer when a donor, board or regulator asks how AI is governed.",
+   todo:["Name one interim owner for AI, even part-time, and tell staff who it is.","Write a one-page do and don't note: which tools are allowed, what must never go into them, and who to ask.","Put AI on the next leadership meeting for 15 minutes to agree who signs off on new tools."],
+   offer:["AI Policy Pack","An AI policy, a named owner and a one-page staff guide, tailored to your organization in two working sessions."]},
+  mid:{meaning:"You have a policy and people know it. What's missing is the machinery around it: an owner with a real mandate, and leadership reviewing AI on a regular rhythm rather than when something comes up.",
+   why:"AI use changes faster than policies are reviewed. When programmes run across several contexts, a policy that isn't revisited soon stops matching what field teams actually do.",
+   risk:"Decisions on tools, budgets and risk get made case by case, so investment stays scattered and hard to justify.",
+   todo:["Give the AI owner a written mandate: what they decide, what they escalate, and a small budget line.","Set a quarterly 30-minute AI review at leadership level with three standing items: use, risks and value.","Track two or three simple indicators (tools approved, incidents, time saved) to bring to that review."],
+   offer:["Operating Model Reset","Set the ownership, review cycle and roadmap that tie AI to your strategy and budget."]}},
+ u:{
+  low:{meaning:"Few staff use AI regularly, or they use personal accounts the organization doesn't control. Skills depend on individual curiosity.",
+   why:"The gap usually runs between headquarters and the field: the people closest to your beneficiaries or customers carry the heaviest reporting and admin load, and are often the last to get tools and training.",
+   risk:"Staff use free tools anyway, without guidance, which gives you the risks of AI without the benefits.",
+   todo:["Run a five-question pulse survey: who uses AI, which tools, for what, and what stops them.","Choose one approved tool and make sure every team knows how to get access to it.","Ask two or three early users to show colleagues one real task they now do faster."],
+   offer:["AI for Operations Teams workshop","A hands-on session where each team leaves with safe-use rules and three workflows to try."]},
+  mid:{meaning:"Approved tools are in place and staff have had some training. The next step is making skills stick: training tied to roles, and people whose job includes helping others.",
+   why:"One-off sessions fade quickly, especially with high staff turnover and teams working in several languages. Skills need a home in roles, not in a slide deck.",
+   risk:"Use plateaus with a few power users, and the value walks out of the door when they leave.",
+   todo:["Name one AI champion per team or country office and give them an hour a week for it.","Build a shared library of prompts and worked examples for your five most common recurring tasks.","Add one AI-related objective to the roles that use it most, in job descriptions or performance goals."],
+   offer:["Ongoing AI support","A monthly retainer: a champions network, refreshed training and help as new uses appear."]}},
+ w:{
+  low:{meaning:"AI helps individuals with tasks, but your core processes (reporting, procurement, recruitment, consolidating field data) run as they always have.",
+   why:"These processes are where the hours go when you work across many sites: chasing inputs, reformatting data, drafting the same report for different donors or clients. They are also where AI saves the most.",
+   risk:"Time saved by individuals is real but invisible, and it doesn't free up capacity where you need it.",
+   todo:["List your five most time-consuming recurring processes and estimate the hours each takes per month.","Pick the one with the most copy-paste and reformatting, and map its steps on a single page.","Mark the steps that are drafting, summarizing or reformatting: those are your first AI candidates."],
+   offer:["AI Operations Diagnostic","Map your core workflows, prioritize the best AI opportunities and get one working automation in three weeks."]},
+  mid:{meaning:"You have pilots or automations running. The question now is whether they scale: are they documented, owned and measured, or do they depend on one person?",
+   why:"In lean teams with frequent turnover, an automation that only one person understands is a liability waiting to happen.",
+   risk:"Pilots multiply but none becomes standard practice, and because time saved is never measured, it never shows up in budgets.",
+   todo:["Write down every automation in use, who built it, and who could fix it if it broke.","Measure the time saved by your best one for a month and share the number with leadership.","Turn one working pilot into a documented template that another team can reuse."],
+   offer:["Operating Model Reset","Scale what works: a shared automation library, clear ownership and measured value."]}},
+ d:{
+  low:{meaning:"Staff are using AI, but nobody can say with confidence what data goes into which tool. Where rules exist, they don't tell a beneficiary list apart from meeting notes.",
+   why:"In fragile settings, a leaked beneficiary record or security incident report isn't just a compliance problem. It can put people at risk. Donors are also starting to ask about it in due diligence.",
+   risk:"One incident can cost more trust with communities, partners and funders than AI will ever save in time.",
+   todo:["Ask teams which AI tools they actually use (don't assume), and note where each one stores data.","Agree three data tiers with an example for each: never in AI tools, approved tools only, and fine anywhere.","Send staff a one-paragraph note with those rules and who to ask."],
+   offer:["AI Policy Pack","Clear data rules, a vetted list of approved tools and a one-page staff guide, so people can use AI safely."]},
+  mid:{meaning:"Sensitive data is classified and tools are reviewed. What's left is checking what comes out: systematic review of AI outputs, logging incidents, and thinking through the effects on the people you serve.",
+   why:"AI outputs feed decisions on targeting, eligibility, hiring and reporting. Where ethnic, political or gender sensitivities run high, an unchecked biased output can do real harm.",
+   risk:"Errors get caught by chance rather than by design, and there's no record to learn from when something goes wrong.",
+   todo:["Set up a simple incident log: what happened, which tool, what data, and what was done.","For one high-stakes use, such as assessments or recruitment, require a human check before outputs are used.","Review your approved tools for where each vendor stores data and whether it serves all the countries you work in."],
+   offer:["Ongoing AI support","A monthly retainer for AI risk oversight: periodic reviews, incident follow-up and updates as tools change."]}},
+ o:{
+  low:{meaning:"AI isn't reaching your field or distributed staff, or your continuity plans are missing or out of date. Often both.",
+   why:"Your hardest operating environments are where admin burden and staff risk are highest, and where a tool that needs constant bandwidth or English simply won't work.",
+   risk:"The gap between headquarters and the field widens, and if a key tool fails during a crisis there's no fallback.",
+   todo:["Ask two field or remote staff what stops them using AI: bandwidth, devices, language or permission.","Check that your continuity plan covers losing a key digital tool, not only evacuation or loss of communications.","Pick one field task, such as a weekly situation report, and test an AI workflow that works on a phone with low bandwidth."],
+   offer:["Continuity & Crisis Readiness Review","Make AI work for field teams and test your continuity plans, including what happens if a key tool fails."]},
+  mid:{meaning:"Field realities are accounted for and your continuity plans exist. The next step is bringing AI into risk work itself, and making sure your plans cover AI tools failing.",
+   why:"Organizations in fragile markets increasingly rely on cloud tools that can disappear overnight: an outage, a sanctions change, or a vendor leaving a country.",
+   risk:"Dependence grows quietly, and the first real test of your plan is a real crisis.",
+   todo:["List the AI tools your operations now depend on, and what you'd do if each were unavailable for a week.","Run a 60-minute tabletop exercise: your main AI tool is cut off in the middle of an emergency.","Pilot one AI-assisted risk task, such as summarizing security reports, with a person always making the call."],
+   offer:["Continuity & Crisis Readiness Review","Test your plans against AI tool failure and design where AI can safely support your risk work."]}}
+};
+const TOP = {meaning:"You're at L5 on every dimension, which is rare. The question is no longer readiness but keeping pace as tools, regulation and your operating contexts change.",
+ why:"Leaders set the standard that partners and peers follow, and attract scrutiny to match.",
+ risk:"What is leading practice today becomes the baseline within a year or two.",
+ todo:["Re-run this assessment every six months to catch drift early.","Share one lesson from your AI work with a partner or peer network.","Stress-test your setup against one scenario you haven't planned for."],
+ offer:["Ongoing AI support","A monthly retainer to keep your setup current and test it against new risks."]};
+
+const PRESSURE = {1:["Delivering with less","Start where the hours go. Recurring reporting and data consolidation usually free up the most time, fastest."],
+ 2:["Cutting admin costs","Target the processes with the most copy-paste and rework, and measure hours saved from day one so the savings are visible."],
+ 3:["Growing","Use AI first where it speeds up proposals, market or context analysis and onboarding, and put basic data rules in place before you scale."],
+ 4:["Managing scrutiny","When donors, regulators or boards are watching, being able to show your AI rules, owner and incident log is worth as much as any efficiency gain."]};
+const FUNDING = {1:["No dedicated budget yet","The three steps above cost nothing. A short, fixed-price piece of work is often the easiest way to build the case for a budget line."],
+ 2:["Funded through projects or grants","AI and digital costs are often easier to fund when they're tied to programme quality, safeguarding or reporting. Frame the work that way in your next proposal or budget revision."],
+ 3:["Funded from core budget","A strong position. Use it for the foundations (rules, ownership, skills) that projects can't pay for on their own."],
+ 4:["Spread across departments","Costs and tools tend to fragment. A small pooled amount keeps tools and rules consistent across teams."]};
+
+// read scores from ?g=2&u=3... or #g2-u3-w1-d2-o3-p1-f2
+const read = () => {
+  const v = {};
+  const q = new URLSearchParams(location.search);
+  for (const k of ["g","u","w","d","o","p","f"]) if (q.has(k)) v[k] = q.get(k);
+  for (const m of (location.hash || "").matchAll(/([guwdopf])(\d)/g)) v[m[1]] = m[2];
+  const out = {}; let ok = true;
+  for (const d of DIMS) { const n = Math.round(Number(v[d.k])); if (n >= 1 && n <= 5) out[d.k] = n; else ok = false; }
+  const p = Number(v.p), f = Number(v.f);
+  out.p = p >= 1 && p <= 4 ? p : 0; out.f = f >= 1 && f <= 4 ? f : 0;
+  return ok ? {s:out, sample:false} : {s:{g:3,u:3,w:2,d:2,o:3,p:1,f:2}, sample:true};
+};
+
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+const render = () => {
+  const {s, sample} = read();
+  $("sample").classList.toggle("on", sample);
+  const byKey = Object.fromEntries(DIMS.map(d => [d.k, d]));
+  const order = [...PRIORITY].sort((a, b) => s[a] - s[b] || PRIORITY.indexOf(a) - PRIORITY.indexOf(b));
+  const weak = order[0], next = order[1];
+  const vals = DIMS.map(d => s[d.k]);
+  const min = Math.min(...vals), max = Math.max(...vals), avg = vals.reduce((a, b) => a + b, 0) / 5;
+  const allTop = min === 5;
+  const strongest = [...DIMS].sort((a, b) => s[b.k] - s[a.k])[0];
+
+  $("verdict").textContent = allTop ? "Leading across the board."
+    : max - min >= 2 ? `Uneven: ${strongest.short} is well ahead of ${byKey[weak].short}.`
+    : avg <= 2 ? "Early stage across the board, which makes it easier to set things up right."
+    : avg >= 4 ? "Advanced, with one area to tighten."
+    : "Building: some foundations in place, with gaps to close.";
+
+  const rows = $("rows"); rows.textContent = "";
+  for (const d of DIMS) {
+    const li = el("li", null, "row" + (d.k === weak && !allTop ? " weak" : ""));
+    li.append(el("b", d.name));
+    const t = el("div", null, "track"); const f = el("div", null, "fill"); f.style.width = (s[d.k] / 5 * 100) + "%"; t.append(f); li.append(t);
+    li.append(el("span", "L" + s[d.k], "lv"));
+    rows.append(li);
+  }
+
+  const band = s[weak] <= 2 ? "low" : "mid";
+  const R = allTop ? TOP : RECAP[weak][band];
+  $("weakName").textContent = allTop ? "None: all dimensions at L5" : `${byKey[weak].name} · L${s[weak]}`;
+  $("recapTitle").textContent = allTop ? "Staying ahead" : `${byKey[weak].name}: where to focus`;
+  $("meaning").textContent = R.meaning; $("why").textContent = R.why; $("risk").textContent = R.risk;
+  const ol = $("todo"); ol.textContent = ""; R.todo.forEach(t => ol.append(el("li", t)));
+  $("offerName").textContent = R.offer[0]; $("offerText").textContent = R.offer[1];
+  if (CONFIG.bookUrl) { const c = $("cta"); c.href = CONFIG.bookUrl; c.hidden = false; $("ctaNote").textContent = "Or reply to your results email and I'll get back to you."; }
+
+  const more = $("more"); more.textContent = "";
+  const card = (k, h, p) => { const c = el("div", null, "card"); c.append(el("p", k, "k"), el("h3", h), el("p", p)); more.append(c); };
+  if (!allTop) { const nb = s[next] <= 2 ? "low" : "mid"; card("Next in line", `${byKey[next].name} · L${s[next]}`, RECAP[next][nb].todo[0]); }
+  if (s.p) card("Your main pressure", PRESSURE[s.p][0], PRESSURE[s.p][1]);
+  if (s.f) card("How it gets funded", FUNDING[s.f][0], FUNDING[s.f][1]);
+  more.parentElement.parentElement.hidden = !more.children.length;
+
+  drawRadar(s, allTop ? null : weak);
+};
+
+const svg = $("radar"), fig = $("fig");
+let last = null;
+const drawRadar = (s, weak) => { last = [s, weak]; draw(); };
+const draw = () => {
+  if (!last) return;
+  const [s, weak] = last;
+  const W = fig.clientWidth, H = fig.clientHeight, narrow = W < 520;
+  const cx = W / 2, cy = H / 2 + 8, R = Math.max(60, Math.min(W / 2 - (narrow ? 80 : 110), H / 2 - 56));
+  const ang = i => -Math.PI / 2 + i * 2 * Math.PI / 5;
+  const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
+  const poly = r => DIMS.map((_, i) => pt(i, r).map(n => n.toFixed(1)).join(",")).join(" ");
+  let h = "";
+  for (let l = 1; l <= 5; l++) h += `<polygon points="${poly(R * l / 5)}" fill="${l === 5 ? "var(--panel)" : "none"}" stroke="var(--rule)" stroke-width="1"/>`;
+  DIMS.forEach((_, i) => { const [x, y] = pt(i, R); h += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--rule)"/>`; });
+  for (let l = 1; l <= 5; l++) { const [x, y] = pt(0, R * l / 5); h += `<text x="${(x + 6).toFixed(1)}" dy="-2" y="${(y + 4).toFixed(1)}" font-size="13" fill="var(--mute)">L${l}</text>`; }
+  const pts = DIMS.map((d, i) => pt(i, R * s[d.k] / 5));
+  h += `<g class="grow" style="--o:${cx}px ${cy}px"><polygon points="${pts.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ")}" fill="var(--slatefill)" stroke="var(--slate)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  pts.forEach(([x, y], i) => {
+    const w = DIMS[i].k === weak;
+    h += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${w ? 9 : 5}" fill="${w ? "#ffd84a" : "var(--slate)"}" stroke="${w ? "#101418" : "var(--bg)"}" stroke-width="2"/>`;
+  });
+  h += `</g>`;
+  DIMS.forEach((d, i) => {
+    const [x, y] = pt(i, R + (narrow ? 16 : 22)), c = Math.cos(ang(i));
+    const anchor = Math.abs(c) < .2 ? "middle" : c > 0 ? "start" : "end";
+    const lines = narrow ? 2 : 3;
+    const dy = i === 0 ? -((lines - 1) * 17 + 12) : (Math.sin(ang(i)) > .5 ? 10 : -2);
+    const label = narrow ? d.short : d.name.replace(" & ", " &amp; ");
+    h += `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" font-size="14" font-weight="700" fill="var(--ink)">${narrow ? label : label.split(" &amp; ")[0] + (label.includes("&amp;") ? " &amp;" : "")}</text>`;
+    const second = narrow ? "" : (label.includes("&amp;") ? label.split(" &amp; ")[1] : "");
+    let y2 = y + dy + 17;
+    if (second) { h += `<text x="${x.toFixed(1)}" y="${y2.toFixed(1)}" text-anchor="${anchor}" font-size="14" font-weight="700" fill="var(--ink)">${second}</text>`; y2 += 17; }
+    h += `<text x="${x.toFixed(1)}" y="${y2.toFixed(1)}" text-anchor="${anchor}" font-size="14" font-weight="800" fill="${d.k === weak ? "var(--ink)" : "var(--slate)"}">L${s[d.k]}${d.k === weak && !narrow ? " · weakest" : ""}</text>`;
+  });
+  svg.innerHTML = h;
+};
+const ro = new ResizeObserver(draw); ro.observe(fig);
+window.addEventListener("hashchange", render);
+render();
+}
+</script>
+</body>
+</html>
